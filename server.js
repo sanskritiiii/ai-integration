@@ -2,10 +2,17 @@
 require("dotenv").config();
 
 const express = require("express");
+const cors = require("cors");
 const getProductData = require("./productData");
 const generateAIResponse = require("./gemini");
 
 const app = express();
+
+app.use(cors({
+  origin: [
+    "https://learning-store-ckindi4r.myshopify.com"
+  ]
+}));
 
 app.use(express.json());
 app.use(express.static("public"));
@@ -43,7 +50,6 @@ ${JSON.stringify(products, null, 2)}
     console.log("Customer Question:", customerQuestion);
 
     const aiResponse = await generateAIResponse(prompt);
-
     const recommendations = JSON.parse(aiResponse);
 
     res.json(recommendations);
