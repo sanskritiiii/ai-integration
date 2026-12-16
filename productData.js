@@ -64,7 +64,9 @@ async function getProductData() {
         description: node.description,
         handle: node.handle,
         status: node.status,
-        productUrl: node.onlineStoreUrl,
+        productUrl:
+          node.onlineStoreUrl ||
+          `https://${process.env.SHOPIFY_STORE_DOMAIN}/products/${node.handle}`,
         image: node.featuredMedia?.image?.url || null,
 
         variants: node.variants.edges.map(({ node: variant }) => ({
@@ -76,7 +78,6 @@ async function getProductData() {
     );
 
     return products;
-
   } catch (error) {
     console.log(
       "Shopify Product Error:",
