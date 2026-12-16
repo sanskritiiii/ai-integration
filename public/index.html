@@ -70,7 +70,20 @@
       margin-bottom: 5px;
     }
 
-    .product-card a {
+    .product-title-link {
+      color: #222;
+      text-decoration: none;
+    }
+
+    .product-title-link:hover {
+      text-decoration: underline;
+    }
+
+    .product-image-link {
+      display: block;
+    }
+
+    .view-product {
       display: inline-block;
       background: #222;
       color: white;
@@ -160,13 +173,36 @@
           const price = document.createElement("p");
           price.textContent = "Price: " + product.price;
 
-          card.appendChild(title);
+          if (product.productUrl) {
+            const titleLink = document.createElement("a");
+            titleLink.href = product.productUrl;
+            titleLink.target = "_blank";
+            titleLink.rel = "noopener noreferrer";
+            titleLink.className = "product-title-link";
+
+            titleLink.appendChild(title);
+            card.appendChild(titleLink);
+          } else {
+            card.appendChild(title);
+          }
 
           if (product.image) {
             const image = document.createElement("img");
             image.src = product.image;
             image.alt = product.title;
-            card.appendChild(image);
+
+            if (product.productUrl) {
+              const imageLink = document.createElement("a");
+              imageLink.href = product.productUrl;
+              imageLink.target = "_blank";
+              imageLink.rel = "noopener noreferrer";
+              imageLink.className = "product-image-link";
+
+              imageLink.appendChild(image);
+              card.appendChild(imageLink);
+            } else {
+              card.appendChild(image);
+            }
           }
 
           card.appendChild(description);
@@ -177,7 +213,9 @@
             link.href = product.productUrl;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
+            link.className = "view-product";
             link.textContent = "View Product";
+
             card.appendChild(link);
           }
 
