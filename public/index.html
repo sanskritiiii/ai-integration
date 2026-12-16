@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Shopping Assistant</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .chat-container {
+      width: 450px;
+      max-width: 90%;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    #chat-box {
+      height: 400px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      padding: 12px;
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 72%;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    button {
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .message {
+      margin-bottom: 12px;
+    }
+
+    .product-card {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    .product-card img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+    }
+
+    .product-card h3 {
+      margin-bottom: 5px;
+    }
+
+    .product-card a {
+      display: inline-block;
+      background: #222;
+      color: white;
+      padding: 9px 14px;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="chat-container">
+    <h2>AI Shopping Assistant</h2>
+
+    <div id="chat-box">
+      <p>Hi! How can I help you find a product?</p>
+    </div>
+
+    <input
+      type="text"
+      id="question"
+      placeholder="Ask about a product..."
+    >
+
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    async function sendMessage() {
+      const questionInput = document.getElementById("question");
+      const chatBox = document.getElementById("chat-box");
+
+      const question = questionInput.value.trim();
+
+      if (!question) return;
+
+      const userMessage = document.createElement("p");
+      userMessage.className = "message";
+      userMessage.textContent = "You: " + question;
+      chatBox.appendChild(userMessage);
+
+      questionInput.value = "";
+
+      const loadingMessage = document.createElement("p");
+      loadingMessage.textContent = "AI: Thinking...";
+      chatBox.appendChild(loadingMessage);
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ question })
+        });
+
+        const data = await response.json();
+
+        loadingMessage.remove();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Something went wrong.");
+        }
+
+        if (!data.recommendations?.length) {
+          const message = document.createElement("p");
+          message.textContent = "AI: No matching products found.";
+          chatBox.appendChild(message);
+          return;
+        }
+
+        const intro = document.createElement("p");
+        intro.textContent = "AI: Here are my recommendations:";
+        chatBox.appendChild(intro);
+
+        data.recommendations.forEach(product => {
+          const card = document.createElement("div");
+          card.className = "product-card";
+
+          const title = document.createElement("h3");
+          title.textContent = product.title;
+
+          const description = document.createElement("p");
+          description.textContent = product.description;
+
+          const price = document.createElement("p");
+          price.textContent = "Price: " + product.price;
+
+          card.appendChild(title);
+
+          if (product.image) {
+            const image = document.createElement("img");
+            image.src = product.image;
+            image.alt = product.title;
+            card.appendChild(image);
+          }
+
+          card.appendChild(description);
+          card.appendChild(price);
+
+          if (product.productUrl) {
+            const link = document.createElement("a");
+            link.href = product.productUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "View Product";
+            card.appendChild(link);
+          }
+
+          chatBox.appendChild(card);
+        });
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+      } catch (error) {
+        loadingMessage.textContent = "AI: " + error.message;
+      }
+    }
+  </script>
+
+</body>
+</html>
